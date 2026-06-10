@@ -88,12 +88,23 @@ start(contractPath) -> { url, stop() }
 
 Two implementations:
 
-- **Prism** (`prism mock`) — CLI/CI-friendly, OpenAPI-native. Default.
-- **Mockoon** (`mockoon-cli`, importing the OpenAPI spec) — for teams who want
-  the GUI. Behind the same interface.
+- **Prism** (default) — CLI/CI-friendly, OpenAPI-native, no conversion step. The
+  adapter runs `prism mock <contract>` (static, serves the spec's `examples`) or
+  `prism mock -d <contract>` for dynamic data (JSON Schema Faker + `x-faker`
+  annotations; clients can force it per-request with the `Prefer: dynamic=true`
+  header). Verified against current Prism docs.
+- **Mockoon** — for teams who want the GUI. `mockoon-cli` does **not** consume an
+  OpenAPI spec directly; the current docs are explicit that the CLI runs Mockoon
+  *environment* files (`mockoon-cli start -d env.json`). So the adapter first
+  converts the OpenAPI contract to a Mockoon environment (via `@mockoon/commons`),
+  then starts the CLI on that file. The conversion is lossy — not every OpenAPI
+  feature has a Mockoon equivalent — which is the explicit reason Prism is the
+  default and the higher-fidelity mock.
 
 The skill detects which engine is installed; if both or neither, it asks. Adding
-a third engine later means one new file under `scripts/engines/`.
+a third engine later means one new file under `scripts/engines/`. The conversion
+asymmetry stays inside the Mockoon adapter — the `start(contractPath)` interface
+is identical for both.
 
 ### Realistic mock data
 
@@ -112,6 +123,16 @@ OpenAPI response validator regardless of which mock engine was used:
 - Default: Prism `proxy` against the real endpoint.
 - Alternative: a standalone OpenAPI response validator library, if Prism is not
   desired in the consuming repo.
+
+Two ways to drive Prism for this (verified against current docs):
+
+- **Programmatic (preferred):** `getHttpOperationsFromSpec(contract)` +
+  `createClientFromOperations(ops, { validateResponse: true, isProxy: true,
+  upstream: <realURL> })` returns structured violations directly — the cleanest
+  source for the drift report.
+- **CLI fallback:** `prism proxy <contract> <realURL>`, then read the
+  `sl-violations` response header (a JSON array of `{ location, severity, code,
+  message }`) off each proxied call.
 
 It flags: missing required fields, type mismatches, unexpected extra fields, and
 status-code mismatches. Output is `contracts/<name>.drift.md`, one entry per
@@ -220,9 +241,18 @@ for open-source distribution (the brand/OSS angle from the original notes).
 
 ## Open questions
 
-- Exact `mockoon-cli` invocation for importing an OpenAPI spec (verify flags
-  during implementation).
-- Script language for `scripts/` (Node keeps it aligned with the Prism/Mockoon
-  runtime; decide at plan time).
 - Default contract `<name>` derivation when extracting (resource name vs. route
   vs. ask).
+
+## Resolved (verified via context7, 2026-06-10)
+
+- **Mockoon CLI cannot run an OpenAPI spec directly.** The CLI runs Mockoon
+  environment files; the adapter must convert OpenAPI → env via `@mockoon/commons`
+  first, and the conversion is lossy. (Was an open question.)
+- **Prism mock/proxy syntax confirmed** — `prism mock [-d] <spec>` and
+  `prism proxy <spec> <upstream>` with violations on the `sl-violations` header,
+  plus a programmatic client returning structured violations.
+- **Script language: Node.** Both engines and the validator are Node packages
+  (`@stoplight/prism-*`, `@mockoon/cli`, `@mockoon/commons`) with programmatic
+  APIs the skill benefits from directly (structured Prism violations, the
+  OpenAPI→env conversion). Shelling out would forfeit those.
