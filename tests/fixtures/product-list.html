@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Products</title>
+</head>
+<body>
+  <section id="product-list">
+    <h1>Products</h1>
+    <ul class="products">
+      <!-- rows rendered from GET /products -->
+      <li class="product-row" data-product-id="101">
+        <span class="name">Aurora Desk Lamp</span>
+        <span class="price">$49.00</span>
+        <span class="sku">SKU: ADL-101</span>
+        <span class="stock in-stock">In stock</span>
+        <a href="/products/101">Details</a>
+      </li>
+      <li class="product-row" data-product-id="102">
+        <span class="name">Birch Bookshelf</span>
+        <span class="price">$189.50</span>
+        <span class="sku">SKU: BBS-102</span>
+        <span class="stock in-stock">In stock</span>
+        <a href="/products/102">Details</a>
+      </li>
+      <li class="product-row" data-product-id="103">
+        <span class="name">Café Ceramic Mug — 350ml</span>
+        <span class="price">$12.99</span>
+        <span class="sku">SKU: CCM-103</span>
+        <span class="stock out-of-stock">Out of stock</span>
+        <a href="/products/103">Details</a>
+      </li>
+    </ul>
+    <p class="empty-state" hidden>No products yet.</p>
+  </section>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "name": "products",
+  "source": {
+    "type": "html",
+    "files": ["tests/fixtures/product-list.html"]
+  },
+  "schemas": {
+    "Product": {
+      "fields": [
+        { "name": "id", "type": "integer", "required": true, "semantic": "id" },
+        { "name": "name", "type": "string", "required": true },
+        { "name": "price", "type": "number", "required": true, "semantic": "money" },
+        { "name": "sku", "type": "string", "required": true },
+        { "name": "inStock", "type": "boolean", "required": true }
+      ]
+    }
+  },
+  "operations": [
+    {
+      "route": "/products",
+      "method": "get",
+      "kind": "list",
+      "envelope": "bare",
+      "item": "Product",
+      "examples": {
+        "default": [
+          { "id": 101, "name": "Aurora Desk Lamp", "price": 49.0, "sku": "ADL-101", "inStock": true },
+          { "id": 102, "name": "Birch Bookshelf", "price": 189.5, "sku": "BBS-102", "inStock": true },
+          { "id": 103, "name": "Café Ceramic Mug — 350ml", "price": 12.99, "sku": "CCM-103", "inStock": false }
+        ],
+        "empty": []
+      }
+    },
+    {
+      "route": "/products/{id}",
+      "method": "get",
+      "kind": "detail",
+      "item": "Product",
+      "params": [{ "name": "id", "in": "path", "type": "integer" }],
+      "examples": {
+        "default": { "id": 101, "name": "Aurora Desk Lamp", "price": 49.0, "sku": "ADL-101", "inStock": true }
+      }
+    }
+  ]
+}

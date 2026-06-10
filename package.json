@@ -1,0 +1,16 @@
+{
+  "name": "contract-bridge",
+  "version": "0.1.0",
+  "description": "Claude Code skill: extract API contracts from UI, mock them, validate the real backend, swap over.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "@mockoon/cli": "^9.6.1",
+    "@stoplight/prism-cli": "^5.15.11",
+    "@stoplight/prism-http": "^5.15.11",
+    "yaml": "^2.9.0"
+  }
+}
